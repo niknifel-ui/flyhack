@@ -1,4 +1,4 @@
---[[Iron Soul: Dungeon Underground Fix & Clean UI Optimized for Xeno & Delta Executor]]
+--[[Iron Soul: Dungeon Underground Fix & Clean UI Optimized for Delta Executor Mobile]]
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,47 +10,46 @@ local humanoid = character:WaitForChild("Humanoid")
 local rootPart = character:WaitForChild("HumanoidRootPart")
 local camera = workspace.CurrentCamera
 
--- Clean Dark GUI Setup
+-- Создание ScreenGui
 local gui = Instance.new("ScreenGui")
-gui.Name = "XenoIronSoulUI"
+gui.Name = "IronSoulMobileUI"
 gui.ResetOnSpawn = false
-
 local success, coreGui = pcall(function() return game:GetService("CoreGui") end)
 gui.Parent = success and coreGui or player:WaitForChild("PlayerGui")
 
+-- Кнопка разворачивания (Иконка)
+local closeIcon = Instance.new("TextButton")
+closeIcon.Size = UDim2.new(0, 45, 0, 45)
+closeIcon.Position = UDim2.new(0.1, 0, 0.1, 0)
+closeIcon.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+closeIcon.Text = "IS"
+closeIcon.TextColor3 = Color3.fromRGB(85, 110, 240)
+closeIcon.TextSize = 16
+closeIcon.Font = Enum.Font.GothamBold
+closeIcon.Visible = false
+closeIcon.Parent = gui
+local iconCorner = Instance.new("UICorner") iconCorner.CornerRadius = UDim.new(1, 0) iconCorner.Parent = closeIcon
+local iconStroke = Instance.new("UIStroke") iconStroke.Color = Color3.fromRGB(45, 45, 45) iconStroke.Thickness = 2 iconStroke.Parent = closeIcon
+
+-- Главное Окно (Frame)
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 220, 0, 170)
+frame.Size = UDim2.new(0, 240, 0, 260)
 frame.Position = UDim2.new(0.05, 0, 0.2, 0)
 frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
 frame.BorderSizePixel = 0
+frame.ClipsDescendants = false
 frame.Parent = gui
 
-local uicorner = Instance.new("UICorner")
-uicorner.CornerRadius = UDim.new(0, 6)
-uicorner.Parent = frame
+local uicorner = Instance.new("UICorner") uicorner.CornerRadius = UDim.new(0, 8) uicorner.Parent = frame
+local uistroke = Instance.new("UIStroke") uistroke.Color = Color3.fromRGB(45, 45, 45) uistroke.Thickness = 1 uistroke.Parent = frame
 
-local uistroke = Instance.new("UIStroke")
-uistroke.Color = Color3.fromRGB(45, 45, 45)
-uistroke.Thickness = 1
-uistroke.Parent = frame
-
--- Drag Top Bar
+-- Верхняя панель (Drag Bar)
 local dragBar = Instance.new("Frame")
-dragBar.Size = UDim2.new(1, 0, 0, 28)
+dragBar.Size = UDim2.new(1, 0, 0, 32)
 dragBar.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
 dragBar.BorderSizePixel = 0
 dragBar.Parent = frame
-
-local topCorner = Instance.new("UICorner")
-topCorner.CornerRadius = UDim.new(0, 6)
-topCorner.Parent = dragBar
-
-local hideCorner = Instance.new("Frame")
-hideCorner.Size = UDim2.new(1, 0, 0, 10)
-hideCorner.Position = UDim2.new(0, 0, 1, -10)
-hideCorner.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
-hideCorner.BorderSizePixel = 0
-hideCorner.Parent = dragBar
+local topCorner = Instance.new("UICorner") topCorner.CornerRadius = UDim.new(0, 8) topCorner.Parent = dragBar
 
 local dragLabel = Instance.new("TextLabel")
 dragLabel.Size = UDim2.new(1, -40, 1, 0)
@@ -63,48 +62,42 @@ dragLabel.Font = Enum.Font.GothamBold
 dragLabel.TextXAlignment = Enum.TextXAlignment.Left
 dragLabel.Parent = dragBar
 
+-- Кнопка Свернуть
 local minimizeButton = Instance.new("TextButton")
-minimizeButton.Size = UDim2.new(0, 28, 0, 28)
-minimizeButton.Position = UDim2.new(1, -28, 0, 0)
+minimizeButton.Size = UDim2.new(0, 32, 0, 32)
+minimizeButton.Position = UDim2.new(1, -32, 0, 0)
 minimizeButton.Text = "—"
 minimizeButton.TextColor3 = Color3.fromRGB(180, 180, 180)
 minimizeButton.BackgroundTransparency = 1
-minimizeButton.TextSize = 10
+minimizeButton.TextSize = 12
 minimizeButton.Font = Enum.Font.GothamBold
 minimizeButton.Parent = dragBar
 
--- Content Container
+-- Контейнер содержимого
 local content = Instance.new("Frame")
-content.Size = UDim2.new(1, 0, 1, -28)
-content.Position = UDim2.new(0, 0, 0, 28)
+content.Size = UDim2.new(1, 0, 1, -32)
+content.Position = UDim2.new(0, 0, 0, 32)
 content.BackgroundTransparency = 1
 content.Parent = frame
 
--- Fly Button
+-- Кнопка Fly
 local flyButton = Instance.new("TextButton")
-flyButton.Size = UDim2.new(1, -24, 0, 32)
+flyButton.Size = UDim2.new(1, -24, 0, 34)
 flyButton.Position = UDim2.new(0, 12, 0, 12)
-flyButton.Text = "Fly Anti-Damage: OFF"
+flyButton.Text = "Fly: OFF"
 flyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 flyButton.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
 flyButton.BorderSizePixel = 0
 flyButton.TextSize = 12
 flyButton.Font = Enum.Font.GothamSemibold
 flyButton.Parent = content
+local flyCorner = Instance.new("UICorner") flyCorner.CornerRadius = UDim.new(0, 6) flyCorner.Parent = flyButton
+local flyStroke = Instance.new("UIStroke") flyStroke.Color = Color3.fromRGB(45, 45, 45) flyStroke.Thickness = 1 flyStroke.Parent = flyButton
 
-local flyCorner = Instance.new("UICorner")
-flyCorner.CornerRadius = UDim.new(0, 4)
-flyCorner.Parent = flyButton
-
-local flyStroke = Instance.new("UIStroke")
-flyStroke.Color = Color3.fromRGB(45, 45, 45)
-flyStroke.Thickness = 1
-flyStroke.Parent = flyButton
-
--- No-Clip Button
+-- Кнопка No-Clip
 local noClipButton = Instance.new("TextButton")
-noClipButton.Size = UDim2.new(1, -24, 0, 32)
-noClipButton.Position = UDim2.new(0, 12, 0, 52)
+noClipButton.Size = UDim2.new(1, -24, 0, 34)
+noClipButton.Position = UDim2.new(0, 12, 0, 54)
 noClipButton.Text = "No-Clip: OFF"
 noClipButton.TextColor3 = Color3.fromRGB(200, 200, 200)
 noClipButton.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
@@ -112,125 +105,188 @@ noClipButton.BorderSizePixel = 0
 noClipButton.TextSize = 12
 noClipButton.Font = Enum.Font.GothamSemibold
 noClipButton.Parent = content
+local noClipCorner = Instance.new("UICorner") noClipCorner.CornerRadius = UDim.new(0, 6) noClipCorner.Parent = noClipButton
+local noClipStroke = Instance.new("UIStroke") noClipStroke.Color = Color3.fromRGB(45, 45, 45) noClipStroke.Thickness = 1 noClipStroke.Parent = noClipButton
 
-local noClipCorner = Instance.new("UICorner")
-noClipCorner.CornerRadius = UDim.new(0, 4)
-noClipCorner.Parent = noClipButton
+-- Переключатель режимов управления
+local modeLabel = Instance.new("TextLabel")
+modeLabel.Size = UDim2.new(1, -24, 0, 16)
+modeLabel.Position = UDim2.new(0, 12, 0, 96)
+modeLabel.Text = "РЕЖИМ УПРАВЛЕНИЯ:"
+modeLabel.BackgroundTransparency = 1
+modeLabel.TextColor3 = Color3.fromRGB(140, 140, 140)
+modeLabel.TextSize = 10
+modeLabel.Font = Enum.Font.GothamBold
+modeLabel.TextXAlignment = Enum.TextXAlignment.Left
+modeLabel.Parent = content
 
-local noClipStroke = Instance.new("UIStroke")
-noClipStroke.Color = Color3.fromRGB(45, 45, 45)
-noClipStroke.Thickness = 1
-noClipStroke.Parent = noClipButton
+local joyModeBtn = Instance.new("TextButton")
+joyModeBtn.Size = UDim2.new(0.5, -16, 0, 30)
+joyModeBtn.Position = UDim2.new(0, 12, 0, 116)
+joyModeBtn.Text = "Джойстик"
+joyModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+joyModeBtn.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
+joyModeBtn.Font = Enum.Font.GothamSemibold
+joyModeBtn.TextSize = 11
+joyModeBtn.Parent = content
+local jCorner = Instance.new("UICorner") jCorner.CornerRadius = UDim.new(0, 4) jCorner.Parent = joyModeBtn
 
--- Speed Label
+local btnModeBtn = Instance.new("TextButton")
+btnModeBtn.Size = UDim2.new(0.5, -16, 0, 30)
+btnModeBtn.Position = UDim2.new(0.5, 4, 0, 116)
+btnModeBtn.Text = "Кнопки"
+btnModeBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+btnModeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+btnModeBtn.Font = Enum.Font.GothamSemibold
+btnModeBtn.TextSize = 11
+btnModeBtn.Parent = content
+local bCorner = Instance.new("UICorner") bCorner.CornerRadius = UDim.new(0, 4) bCorner.Parent = btnModeBtn
+
+-- Слайдер скорости (Толстый для телефона)
 local speedLabel = Instance.new("TextLabel")
 speedLabel.Size = UDim2.new(1, -24, 0, 16)
-speedLabel.Position = UDim2.new(0, 12, 0, 96)
-speedLabel.Text = "Speed: 60"
+speedLabel.Position = UDim2.new(0, 12, 0, 154)
+speedLabel.Text = "Скорость: 16"
 speedLabel.BackgroundTransparency = 1
 speedLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
 speedLabel.TextSize = 11
-speedLabel.Font = Enum.Font.Gotham
+speedLabel.Font = Enum.Font.GothamSemibold
 speedLabel.TextXAlignment = Enum.TextXAlignment.Left
 speedLabel.Parent = content
 
--- Slider Background
 local sliderFrame = Instance.new("Frame")
-sliderFrame.Size = UDim2.new(1, -24, 0, 6)
-sliderFrame.Position = UDim2.new(0, 12, 0, 118)
+sliderFrame.Size = UDim2.new(1, -24, 0, 12) -- Сделан толще
+sliderFrame.Position = UDim2.new(0, 12, 0, 174)
 sliderFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 sliderFrame.BorderSizePixel = 0
 sliderFrame.Parent = content
+local sliderCorner = Instance.new("UICorner") sliderCorner.CornerRadius = UDim.new(0, 6) sliderCorner.Parent = sliderFrame
 
-local sliderCorner = Instance.new("UICorner")
-sliderCorner.CornerRadius = UDim.new(0, 3)
-sliderCorner.Parent = sliderFrame
-
--- Slider Fill
 local sliderFill = Instance.new("Frame")
-sliderFill.Size = UDim2.new(0.4, 0, 1, 0)
+sliderFill.Size = UDim2.new(0.06, 0, 1, 0)
 sliderFill.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
 sliderFill.BorderSizePixel = 0
 sliderFill.Parent = sliderFrame
+local fillCorner = Instance.new("UICorner") fillCorner.CornerRadius = UDim.new(0, 6) fillCorner.Parent = sliderFill
 
-local fillCorner = Instance.new("UICorner")
-fillCorner.CornerRadius = UDim.new(0, 3)
-fillCorner.Parent = sliderFill
+-- Кнопка изменения размера (Тянуть пальцем)
+local resizeHandle = Instance.new("TextButton")
+resizeHandle.Size = UDim2.new(0, 16, 0, 16)
+resizeHandle.Position = UDim2.new(1, -16, 1, -16)
+resizeHandle.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
+resizeHandle.Text = "◢"
+resizeHandle.TextColor3 = Color3.fromRGB(255, 255, 255)
+resizeHandle.TextSize = 10
+resizeHandle.BackgroundTransparency = 0.3
+resizeHandle.Parent = frame
+local resizeCorner = Instance.new("UICorner") resizeCorner.CornerRadius = UDim.new(0, 4) resizeCorner.Parent = resizeHandle
 
--- Mobile Fly Controls (Buttons for Up/Down)
+-- Наэкранный пульт кнопочного управления
 local mobileControls = Instance.new("Frame")
-mobileControls.Size = UDim2.new(0, 60, 0, 130)
-mobileControls.Position = UDim2.new(0.85, 0, 0.5, -65)
+mobileControls.Size = UDim2.new(0, 130, 0, 130)
+mobileControls.Position = UDim2.new(0.75, 0, 0.5, -65)
 mobileControls.BackgroundTransparency = 1
 mobileControls.Visible = false
 mobileControls.Parent = gui
 
-local upBtn = Instance.new("TextButton")
-upBtn.Size = UDim2.new(1, 0, 0, 55)
-upBtn.Position = UDim2.new(0, 0, 0, 0)
-upBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-upBtn.BackgroundTransparency = 0.3
-upBtn.Text = "▲"
-upBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-upBtn.TextSize = 24
-upBtn.Parent = mobileControls
-local upCorner = Instance.new("UICorner") upCorner.CornerRadius = UDim.new(0, 8) upCorner.Parent = upBtn
+local function createPadBtn(text, size, pos)
+    local btn = Instance.new("TextButton")
+    btn.Size = size
+    btn.Position = pos
+    btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    btn.BackgroundTransparency = 0.2
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 20
+    btn.Font = Enum.Font.GothamBold
+    btn.Parent = mobileControls
+    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 8) c.Parent = btn
+    return btn
+end
 
-local downBtn = Instance.new("TextButton")
-downBtn.Size = UDim2.new(1, 0, 0, 55)
-downBtn.Position = UDim2.new(0, 0, 1, -55)
-downBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-downBtn.BackgroundTransparency = 0.3
-downBtn.Text = "▼"
-downBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-downBtn.TextSize = 24
-downBtn.Parent = mobileControls
-local downCorner = Instance.new("UICorner") downCorner.CornerRadius = UDim.new(0, 8) downCorner.Parent = downBtn
+local btnUp = createPadBtn("▲", UDim2.new(0, 40, 0, 40), UDim2.new(0, 45, 0, 0))
+local btnDown = createPadBtn("▼", UDim2.new(0, 40, 0, 40), UDim2.new(0, 45, 0, 90))
+local btnLeft = createPadBtn("◀", UDim2.new(0, 40, 0, 40), UDim2.new(0, 0, 0, 45))
+local btnRight = createPadBtn("▶", UDim2.new(0, 40, 0, 40), UDim2.new(0, 90, 0, 45))
+local btnAscend = createPadBtn("+Y", UDim2.new(0, 35, 0, 35), UDim2.new(0, 140, 0, 10))
+local btnDescend = createPadBtn("-Y", UDim2.new(0, 35, 0, 35), UDim2.new(0, 140, 0, 75))
 
-local mobileYMove = 0
-upBtn.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then mobileYMove = 1 end end)
-upBtn.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then mobileYMove = 0 end end)
-downBtn.InputBegan:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then mobileYMove = -1 end end)
-downBtn.InputEnded:Connect(function(input) if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then mobileYMove = 0 end end)
+-- Логика нажатий кнопок пульта
+local moveVectors = {F = 0, B = 0, L = 0, R = 0, U = 0, D = 0}
+local function bindBtn(button, key, val)
+    button.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then moveVectors[key] = val end end)
+    button.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then moveVectors[key] = 0 end end)
+end
+bindBtn(btnUp, "F", -1) bindBtn(btnDown, "B", 1) bindBtn(btnLeft, "L", -1) bindBtn(btnRight, "R", 1) bindBtn(btnAscend, "U", 1) bindBtn(btnDescend, "D", -1)
 
--- Mobile + PC Dragging Logic
-local dragging = false
-local dragStart = nil
-local startPos = nil
+-- Логика перетаскивания (Drag) интерфейса и иконки свертывания
+local function makeDraggable(targetFrame, handle)
+    local dragging, dragStart, startPos
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true dragStart = input.Position startPos = targetFrame.Position
+            input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            local delta = input.Position - dragStart
+            targetFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+makeDraggable(frame, dragBar)
+makeDraggable(closeIcon, closeIcon)
 
-dragBar.InputBegan:Connect(function(input)
+-- Логика изменения размера пальцем (Resize)
+local resizing = false
+local resizeStartSize, resizeStartPos
+resizeHandle.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPos = frame.Position
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then dragging = false end
-        end)
+        resizing = true resizeStartSize = frame.Size resizeStartPos = input.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then resizing = false end end)
     end
 end)
-
 UserInputService.InputChanged:Connect(function(input)
-    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-        local delta = input.Position - dragStart
-        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - resizeStartPos
+        local newWidth = math.clamp(resizeStartSize.X.Offset + delta.X, 180, 500)
+        local newHeight = math.clamp(resizeStartSize.Y.Offset + delta.Y, 220, 600)
+        frame.Size = UDim2.new(0, newWidth, 0, newHeight)
     end
 end)
 
--- Minimize Logic
-local isMinimized = false
+-- Логика Сворачивания / Разворачивания
 minimizeButton.MouseButton1Click:Connect(function()
-    isMinimized = not isMinimized
-    minimizeButton.Text = isMinimized and "+" or "—"
-    local targetSize = isMinimized and UDim2.new(0, 220, 0, 28) or UDim2.new(0, 220, 0, 170)
-    TweenService:Create(frame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = targetSize}):Play()
-    content.Visible = not isMinimized
+    frame.Visible = false
+    closeIcon.Visible = true
+    closeIcon.Position = UDim2.new(0, frame.AbsolutePosition.X, 0, frame.AbsolutePosition.Y)
+end)
+closeIcon.MouseButton1Click:Connect(function()
+    closeIcon.Visible = false
+    frame.Visible = true
+    frame.Position = UDim2.new(0, closeIcon.AbsolutePosition.X, 0, closeIcon.AbsolutePosition.Y)
 end)
 
--- Bypass & Flight Systems
+-- Переключатель режимов
+local currentMode = "Joystick" -- Joystick или Buttons
+joyModeBtn.MouseButton1Click:Connect(function()
+    currentMode = "Joystick"
+    joyModeBtn.BackgroundColor3 = Color3.fromRGB(85, 110, 240) joyModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btnModeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28) btnModeBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+    if isFlying then mobileControls.Visible = false end
+end)
+btnModeBtn.MouseButton1Click:Connect(function()
+    currentMode = "Buttons"
+    btnModeBtn.BackgroundColor3 = Color3.fromRGB(85, 110, 240) btnModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    joyModeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28) joyModeBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+    if isFlying then mobileControls.Visible = true end
+end)
+
+-- Системы полета и скорости
 local isFlying = false
 local isNoClip = false
-local flySpeed = 60
-local moveDirection = Vector3.new(0, 0, 0)
+local flySpeed = 16
 local fakeYAnchor = nil
 local bodyVelocity = nil
 local bodyGyro = nil
@@ -238,7 +294,7 @@ local bodyGyro = nil
 local function startFlying()
     if not isFlying and rootPart then
         isFlying = true
-        flyButton.Text = "Fly Anti-Damage: ON"
+        flyButton.Text = "Fly: ON"
         flyButton.TextColor3 = Color3.fromRGB(130, 240, 130)
         flyStroke.Color = Color3.fromRGB(50, 120, 50)
         humanoid.PlatformStand = true
@@ -247,7 +303,7 @@ local function startFlying()
         
         bodyVelocity = Instance.new("BodyVelocity")
         bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-        bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        bodyVelocity.Velocity = Vector3.new(0,0,0)
         bodyVelocity.Parent = rootPart
         
         bodyGyro = Instance.new("BodyGyro")
@@ -255,16 +311,14 @@ local function startFlying()
         bodyGyro.CFrame = camera.CFrame
         bodyGyro.Parent = rootPart
         
-        if UserInputService.TouchEnabled then
-            mobileControls.Visible = true
-        end
+        if currentMode == "Buttons" then mobileControls.Visible = true end
     end
 end
 
 local function stopFlying()
     if isFlying then
         isFlying = false
-        flyButton.Text = "Fly Anti-Damage: OFF"
+        flyButton.Text = "Fly: OFF"
         flyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
         flyStroke.Color = Color3.fromRGB(45, 45, 45)
         fakeYAnchor = nil
@@ -272,17 +326,13 @@ local function stopFlying()
         if humanoid then
             humanoid.PlatformStand = false
             humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
-            humanoid.WalkSpeed = 16
         end
         if bodyVelocity then bodyVelocity:Destroy() bodyVelocity = nil end
         if bodyGyro then bodyGyro:Destroy() bodyGyro = nil end
     end
 end
 
-flyButton.MouseButton1Click:Connect(function()
-    if isFlying then stopFlying() else startFlying() end
-end)
-
+flyButton.MouseButton1Click:Connect(function() if isFlying then stopFlying() else startFlying() end end)
 noClipButton.MouseButton1Click:Connect(function()
     isNoClip = not isNoClip
     noClipButton.Text = "No-Clip: " .. (isNoClip and "ON" or "OFF")
@@ -290,21 +340,16 @@ noClipButton.MouseButton1Click:Connect(function()
     noClipStroke.Color = isNoClip and Color3.fromRGB(50, 120, 50) or Color3.fromRGB(45, 45, 45)
 end)
 
--- Core Loops for Compatibility
+-- Основные циклы обработки физики
 RunService.Stepped:Connect(function()
     if character then
         if isNoClip or isFlying then
             for _, part in pairs(character:GetDescendants()) do
-                if part:IsA("BasePart") then
-                    part.CanCollide = false
-                end
+                if part:IsA("BasePart") then part.CanCollide = false end
             end
         end
         if isFlying and rootPart then
             rootPart.Velocity = Vector3.new(rootPart.Velocity.X, 0, rootPart.Velocity.Z)
-            if humanoid.FloorMaterial == Enum.Material.Air and humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
-                humanoid:ChangeState(Enum.HumanoidStateType.Physics)
-            end
         end
     end
 end)
@@ -313,85 +358,51 @@ RunService.RenderStepped:Connect(function()
     if isFlying and bodyVelocity and bodyGyro and rootPart then
         bodyGyro.CFrame = camera.CFrame
         
-        -- Hybrid Mobile/PC Core Movement Calculation
-        local finalDir = moveDirection
-        if humanoid.MoveDirection.Magnitude > 0 then
-            finalDir = camera.CFrame:VectorToWorldSpace(Vector3.new(humanoid.MoveDirection.X, 0, humanoid.MoveDirection.Z))
-        else
-            finalDir = camera.CFrame:VectorToWorldSpace(finalDir)
-        end
-        
-        local yDir = Vector3.new(0, (moveDirection.Y ~= 0 and moveDirection.Y or mobileYMove), 0)
-        bodyVelocity.Velocity = (finalDir * flySpeed) + (yDir * flySpeed)
-    end
-end)
-
-task.spawn(function()
-    while task.wait(0.1) do
-        if isFlying and rootPart and fakeYAnchor then
-            if rootPart.Position.Y < (fakeYAnchor - 50) then
-                rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+        if currentMode == "Joystick" then
+            -- Режим 1: Полный полет через джойстик Roblox и наклон камеры
+            if humanoid.MoveDirection.Magnitude > 0 then
+                local direction = camera.CFrame:VectorToWorldSpace(Vector3.new(humanoid.MoveDirection.X, 0, humanoid.MoveDirection.Z))
+                local camLook = camera.CFrame.LookVector
+                bodyVelocity.Velocity = Vector3.new(direction.X, camLook.Y, direction.Z).Unit * flySpeed
+            else
+                bodyVelocity.Velocity = Vector3.new(0, 0, 0)
             end
+        elseif currentMode == "Buttons" then
+            -- Режим 2: Полет кнопками пульта
+            local localMove = Vector3.new(moveVectors.L + moveVectors.R, 0, moveVectors.F + moveVectors.B)
+            local worldMove = camera.CFrame:VectorToWorldSpace(localMove)
+            if worldMove.Magnitude > 0 then worldMove = Vector3.new(worldMove.X, 0, worldMove.Z).Unit end
+            bodyVelocity.Velocity = (worldMove * flySpeed) + Vector3.new(0, (moveVectors.U + moveVectors.D) * flySpeed, 0)
         end
     end
 end)
 
--- Inputs (PC binds support)
-local inputStates = {W = false, S = false, A = false, D = false, Space = false, LeftShift = false}
-UserInputService.InputBegan:Connect(function(input, gpe)
-    if gpe then return end
-    local code = input.KeyCode.Name
-    if inputStates[code] ~= nil then inputStates[code] = true end
-end)
-
-UserInputService.InputEnded:Connect(function(input)
-    local code = input.KeyCode.Name
-    if inputStates[code] ~= nil then inputStates[code] = false end
-end)
-
-RunService.Heartbeat:Connect(function()
-    if isFlying then
-        moveDirection = Vector3.new(
-            (inputStates.A and -1 or 0) + (inputStates.D and 1 or 0),
-            (inputStates.Space and 1 or 0) + (inputStates.LeftShift and -1 or 0),
-            (inputStates.W and -1 or 0) + (inputStates.S and 1 or 0)
-        )
-    end
-end)
-
--- Responsive Slider (Touch & Mouse)
+-- Ползунок скорости (Адаптивный под тач)
 local sliderDragging = false
 local function updateSlider(input)
     local sliderPos = sliderFrame.AbsolutePosition
     local sliderWidth = sliderFrame.AbsoluteSize.X
     local relativePos = math.clamp((input.Position.X - sliderPos.X) / sliderWidth, 0, 1)
-    flySpeed = 20 + relativePos * 180
-    speedLabel.Text = "Speed: " .. math.floor(flySpeed)
+    flySpeed = math.floor(10 + relativePos * 90) -- Ограничено до 100 max
+    speedLabel.Text = "Скорость: " .. flySpeed
     sliderFill.Size = UDim2.new(relativePos, 0, 1, 0)
 end
 
 sliderFrame.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        sliderDragging = true
-        updateSlider(input)
+        sliderDragging = true updateSlider(input)
     end
 end)
-
 UserInputService.InputChanged:Connect(function(input)
     if sliderDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
         updateSlider(input)
     end
 end)
-
 UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        sliderDragging = false
-    end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then sliderDragging = false end
 end)
 
 player.CharacterAdded:Connect(function(newCharacter)
-    character = newCharacter
-    humanoid = character:WaitForChild("Humanoid")
-    rootPart = character:WaitForChild("HumanoidRootPart")
+    character = newCharacter humanoid = character:WaitForChild("Humanoid") rootPart = character:WaitForChild("HumanoidRootPart")
     stopFlying()
 end)
