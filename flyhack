@@ -1,0 +1,355 @@
+--[[ 
+    Iron Soul: Dungeon Underground Fix & Clean UI
+    Optimized for Xeno Executor
+]]
+
+local UserInputService = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local rootPart = character:WaitForChild("HumanoidRootPart")
+local camera = workspace.CurrentCamera
+
+-- Clean Dark GUI Setup
+local gui = Instance.new("ScreenGui")
+gui.Name = "XenoIronSoulUI"
+gui.ResetOnSpawn = false
+
+local success, coreGui = pcall(function() return game:GetService("CoreGui") end)
+gui.Parent = success and coreGui or player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 170)
+frame.Position = UDim2.new(0.05, 0, 0.2, 0)
+frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local uicorner = Instance.new("UICorner")
+uicorner.CornerRadius = UDim.new(0, 6)
+uicorner.Parent = frame
+
+local uistroke = Instance.new("UIStroke")
+uistroke.Color = Color3.fromRGB(45, 45, 45)
+uistroke.Thickness = 1
+uistroke.Parent = frame
+
+-- Drag Top Bar
+local dragBar = Instance.new("Frame")
+dragBar.Size = UDim2.new(1, 0, 0, 28)
+dragBar.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+dragBar.BorderSizePixel = 0
+dragBar.Parent = frame
+
+local topCorner = Instance.new("UICorner")
+topCorner.CornerRadius = UDim.new(0, 6)
+topCorner.Parent = dragBar
+
+-- Hide bottom corners of top bar
+local hideCorner = Instance.new("Frame")
+hideCorner.Size = UDim2.new(1, 0, 0, 10)
+hideCorner.Position = UDim2.new(0, 0, 1, -10)
+hideCorner.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
+hideCorner.BorderSizePixel = 0
+hideCorner.Parent = dragBar
+
+local dragLabel = Instance.new("TextLabel")
+dragLabel.Size = UDim2.new(1, -40, 1, 0)
+dragLabel.Position = UDim2.new(0, 12, 0, 0)
+dragLabel.BackgroundTransparency = 1
+dragLabel.Text = "IRON SOUL BYPASS"
+dragLabel.TextColor3 = Color3.fromRGB(235, 235, 235)
+dragLabel.TextSize = 12
+dragLabel.Font = Enum.Font.GothamBold
+dragLabel.TextXAlignment = Enum.TextXAlignment.Left
+dragLabel.Parent = dragBar
+
+local minimizeButton = Instance.new("TextButton")
+minimizeButton.Size = UDim2.new(0, 28, 0, 28)
+minimizeButton.Position = UDim2.new(1, -28, 0, 0)
+minimizeButton.Text = "—"
+minimizeButton.TextColor3 = Color3.fromRGB(180, 180, 180)
+minimizeButton.BackgroundTransparency = 1
+minimizeButton.TextSize = 10
+minimizeButton.Font = Enum.Font.GothamBold
+minimizeButton.Parent = dragBar
+
+-- Content Container
+local content = Instance.new("Frame")
+content.Size = UDim2.new(1, 0, 1, -28)
+content.Position = UDim2.new(0, 0, 0, 28)
+content.BackgroundTransparency = 1
+content.Parent = frame
+
+-- Fly Button
+local flyButton = Instance.new("TextButton")
+flyButton.Size = UDim2.new(1, -24, 0, 32)
+flyButton.Position = UDim2.new(0, 12, 0, 12)
+flyButton.Text = "Fly Anti-Damage: OFF"
+flyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+flyButton.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+flyButton.BorderSizePixel = 0
+flyButton.TextSize = 12
+flyButton.Font = Enum.Font.GothamSemibold
+flyButton.Parent = content
+
+local flyCorner = Instance.new("UICorner")
+flyCorner.CornerRadius = UDim.new(0, 4)
+flyCorner.Parent = flyButton
+
+local flyStroke = Instance.new("UIStroke")
+flyStroke.Color = Color3.fromRGB(45, 45, 45)
+flyStroke.Thickness = 1
+flyStroke.Parent = flyButton
+
+-- No-Clip Button
+local noClipButton = Instance.new("TextButton")
+noClipButton.Size = UDim2.new(1, -24, 0, 32)
+noClipButton.Position = UDim2.new(0, 12, 0, 52)
+noClipButton.Text = "No-Clip: OFF"
+noClipButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+noClipButton.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+noClipButton.BorderSizePixel = 0
+noClipButton.TextSize = 12
+noClipButton.Font = Enum.Font.GothamSemibold
+noClipButton.Parent = content
+
+local noClipCorner = Instance.new("UICorner")
+noClipCorner.CornerRadius = UDim.new(0, 4)
+noClipCorner.Parent = noClipButton
+
+local noClipStroke = Instance.new("UIStroke")
+noClipStroke.Color = Color3.fromRGB(45, 45, 45)
+noClipStroke.Thickness = 1
+noClipStroke.Parent = noClipButton
+
+-- Speed Label
+local speedLabel = Instance.new("TextLabel")
+speedLabel.Size = UDim2.new(1, -24, 0, 16)
+speedLabel.Position = UDim2.new(0, 12, 0, 96)
+speedLabel.Text = "Speed: 60"
+speedLabel.BackgroundTransparency = 1
+speedLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+speedLabel.TextSize = 11
+speedLabel.Font = Enum.Font.Gotham
+speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.Parent = content
+
+-- Slider Background
+local sliderFrame = Instance.new("Frame")
+sliderFrame.Size = UDim2.new(1, -24, 0, 6)
+sliderFrame.Position = UDim2.new(0, 12, 0, 118)
+sliderFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+sliderFrame.BorderSizePixel = 0
+sliderFrame.Parent = content
+
+local sliderCorner = Instance.new("UICorner")
+sliderCorner.CornerRadius = UDim.new(0, 3)
+sliderCorner.Parent = sliderFrame
+
+-- Slider Fill
+local sliderFill = Instance.new("Frame")
+sliderFill.Size = UDim2.new(0.4, 0, 1, 0)
+sliderFill.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
+sliderFill.BorderSizePixel = 0
+sliderFill.Parent = sliderFrame
+
+local fillCorner = Instance.new("UICorner")
+fillCorner.CornerRadius = UDim.new(0, 3)
+fillCorner.Parent = sliderFill
+
+-- Mobile + PC Dragging Logic
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+dragBar.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = frame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        local delta = input.Position - dragStart
+        frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- Minimize Logic
+local isMinimized = false
+minimizeButton.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    minimizeButton.Text = isMinimized and "+" or "—"
+    local targetSize = isMinimized and UDim2.new(0, 220, 0, 28) or UDim2.new(0, 220, 0, 170)
+    TweenService:Create(frame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Size = targetSize}):Play()
+    content.Visible = not isMinimized
+end)
+
+-- Bypass & Flight Systems
+local isFlying = false
+local isNoClip = false
+local flySpeed = 60
+local moveDirection = Vector3.new(0, 0, 0)
+local fakeYAnchor = nil
+
+local bodyVelocity = nil
+local bodyGyro = nil
+
+local function startFlying()
+    if not isFlying and rootPart then
+        isFlying = true
+        flyButton.Text = "Fly Anti-Damage: ON"
+        flyButton.TextColor3 = Color3.fromRGB(130, 240, 130)
+        flyStroke.Color = Color3.fromRGB(50, 120, 50)
+        
+        humanoid.PlatformStand = true
+        humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+        fakeYAnchor = rootPart.Position.Y
+        
+        bodyVelocity = Instance.new("BodyVelocity")
+        bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        bodyVelocity.Parent = rootPart
+        
+        bodyGyro = Instance.new("BodyGyro")
+        bodyGyro.MaxTorque = Vector3.new(99999, 99999, 99999)
+        bodyGyro.CFrame = camera.CFrame
+        bodyGyro.Parent = rootPart
+    end
+end
+
+local function stopFlying()
+    if isFlying then
+        isFlying = false
+        flyButton.Text = "Fly Anti-Damage: OFF"
+        flyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+        flyStroke.Color = Color3.fromRGB(45, 45, 45)
+        fakeYAnchor = nil
+        if humanoid then
+            humanoid.PlatformStand = false
+            humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+            humanoid.WalkSpeed = 16
+        end
+        if bodyVelocity then bodyVelocity:Destroy() bodyVelocity = nil end
+        if bodyGyro then bodyGyro:Destroy() bodyGyro = nil end
+    end
+end
+
+flyButton.MouseButton1Click:Connect(function()
+    if isFlying then stopFlying() else startFlying() end
+end)
+
+noClipButton.MouseButton1Click:Connect(function()
+    isNoClip = not isNoClip
+    noClipButton.Text = "No-Clip: " .. (isNoClip and "ON" or "OFF")
+    noClipButton.TextColor3 = isNoClip and Color3.fromRGB(130, 240, 130) or Color3.fromRGB(200, 200, 200)
+    noClipStroke.Color = isNoClip and Color3.fromRGB(50, 120, 50) or Color3.fromRGB(45, 45, 45)
+end)
+
+-- Core Loops for Xeno Compatibility
+RunService.Stepped:Connect(function()
+    if character then
+        if isNoClip or isFlying then
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = false
+                end
+            end
+        end
+        
+        if isFlying and rootPart then
+            rootPart.Velocity = Vector3.new(rootPart.Velocity.X, 0, rootPart.Velocity.Z)
+            if humanoid.FloorMaterial == Enum.Material.Air and humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
+                humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+            end
+        end
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if isFlying and bodyVelocity and bodyGyro and rootPart then
+        bodyGyro.CFrame = camera.CFrame
+        local velocity = camera.CFrame:VectorToWorldSpace(moveDirection * flySpeed)
+        bodyVelocity.Velocity = velocity
+    end
+end)
+
+task.spawn(function()
+    while task.wait(0.1) do
+        if isFlying and rootPart and fakeYAnchor then
+            if rootPart.Position.Y < (fakeYAnchor - 50) then
+                rootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0)
+            end
+        end
+    end
+end)
+
+-- Inputs (PC binds support)
+local inputStates = {W = false, S = false, A = false, D = false, Space = false, LeftShift = false}
+UserInputService.InputBegan:Connect(function(input, gpe)
+    if gpe then return end
+    local code = input.KeyCode.Name
+    if inputStates[code] ~= nil then inputStates[code] = true end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    local code = input.KeyCode.Name
+    if inputStates[code] ~= nil then inputStates[code] = false end
+end)
+
+RunService.Heartbeat:Connect(function()
+    if isFlying then
+        moveDirection = Vector3.new(
+            (inputStates.A and -1 or 0) + (inputStates.D and 1 or 0),
+            (inputStates.Space and 1 or 0) + (inputStates.LeftShift and -1 or 0),
+            (inputStates.W and -1 or 0) + (inputStates.S and 1 or 0)
+        )
+    end
+end)
+
+-- Responsive Slider (Touch & Mouse)
+local sliderDragging = false
+local function updateSlider(input)
+    local sliderPos = sliderFrame.AbsolutePosition
+    local sliderWidth = sliderFrame.AbsoluteSize.X
+    local relativePos = math.clamp((input.Position.X - sliderPos.X) / sliderWidth, 0, 1)
+    flySpeed = 20 + relativePos * 180
+    speedLabel.Text = "Speed: " .. math.floor(flySpeed)
+    sliderFill.Size = UDim2.new(relativePos, 0, 1, 0)
+end
+
+sliderFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        sliderDragging = true
+        updateSlider(input)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if sliderDragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        updateSlider(input)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        sliderDragging = false
+    end
+end)
+
+player.CharacterAdded:Connect(function(newCharacter)
+    character = newCharacter
+    humanoid = character:WaitForChild("Humanoid")
+    rootPart = character:WaitForChild("HumanoidRootPart")
+    stopFlying()
+end)
