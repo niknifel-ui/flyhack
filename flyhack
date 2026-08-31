@@ -1,4 +1,10 @@
---[[Iron Soul: Dungeon Underground Fix & Clean UI Optimized for Delta Executor Mobile]]
+--[[
+    Iron Soul: Dungeon Underground
+    FIXED & IMPROVED - Mobile UI
+    Fixes: джойстик инверсия, кнопки не появляются
+    New: ESP, Speed Boost, Infinite Jump, Anti-AFK
+]]
+
 local UserInputService = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -10,183 +16,197 @@ local humanoid = character:WaitForChild("Humanoid")
 local rootPart = character:WaitForChild("HumanoidRootPart")
 local camera = workspace.CurrentCamera
 
--- Создание ScreenGui
+-- ===================== GUI =====================
 local gui = Instance.new("ScreenGui")
 gui.Name = "IronSoulMobileUI"
 gui.ResetOnSpawn = false
-local success, coreGui = pcall(function() return game:GetService("CoreGui") end)
-gui.Parent = success and coreGui or player:WaitForChild("PlayerGui")
+local ok, coreGui = pcall(function() return game:GetService("CoreGui") end)
+gui.Parent = ok and coreGui or player:WaitForChild("PlayerGui")
 
--- Кнопка разворачивания (Иконка)
+-- Иконка (свёрнутое состояние)
 local closeIcon = Instance.new("TextButton")
 closeIcon.Size = UDim2.new(0, 45, 0, 45)
-closeIcon.Position = UDim2.new(0.1, 0, 0.1, 0)
+closeIcon.Position = UDim2.new(0.05, 0, 0.05, 0)
 closeIcon.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
 closeIcon.Text = "IS"
 closeIcon.TextColor3 = Color3.fromRGB(85, 110, 240)
 closeIcon.TextSize = 16
 closeIcon.Font = Enum.Font.GothamBold
 closeIcon.Visible = false
+closeIcon.ZIndex = 10
 closeIcon.Parent = gui
-local iconCorner = Instance.new("UICorner") iconCorner.CornerRadius = UDim.new(1, 0) iconCorner.Parent = closeIcon
-local iconStroke = Instance.new("UIStroke") iconStroke.Color = Color3.fromRGB(45, 45, 45) iconStroke.Thickness = 2 iconStroke.Parent = closeIcon
+local iconCorner = Instance.new("UICorner") iconCorner.CornerRadius = UDim.new(1,0) iconCorner.Parent = closeIcon
+local iconStroke = Instance.new("UIStroke") iconStroke.Color = Color3.fromRGB(85,110,240) iconStroke.Thickness = 2 iconStroke.Parent = closeIcon
 
--- Главное Окно (Frame)
+-- Главный фрейм
 local frame = Instance.new("Frame")
-frame.Size = UDim2.new(0, 240, 0, 260)
-frame.Position = UDim2.new(0.05, 0, 0.2, 0)
+frame.Size = UDim2.new(0, 240, 0, 320)
+frame.Position = UDim2.new(0.05, 0, 0.15, 0)
 frame.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
 frame.BorderSizePixel = 0
 frame.ClipsDescendants = false
+frame.ZIndex = 5
 frame.Parent = gui
+local uiCorner = Instance.new("UICorner") uiCorner.CornerRadius = UDim.new(0,10) uiCorner.Parent = frame
+local uiStroke = Instance.new("UIStroke") uiStroke.Color = Color3.fromRGB(45,45,45) uiStroke.Thickness = 1 uiStroke.Parent = frame
 
-local uicorner = Instance.new("UICorner") uicorner.CornerRadius = UDim.new(0, 8) uicorner.Parent = frame
-local uistroke = Instance.new("UIStroke") uistroke.Color = Color3.fromRGB(45, 45, 45) uistroke.Thickness = 1 uistroke.Parent = frame
-
--- Верхняя панель (Drag Bar)
+-- Drag Bar
 local dragBar = Instance.new("Frame")
-dragBar.Size = UDim2.new(1, 0, 0, 32)
+dragBar.Size = UDim2.new(1, 0, 0, 34)
 dragBar.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
 dragBar.BorderSizePixel = 0
+dragBar.ZIndex = 6
 dragBar.Parent = frame
-local topCorner = Instance.new("UICorner") topCorner.CornerRadius = UDim.new(0, 8) topCorner.Parent = dragBar
+local topCorner = Instance.new("UICorner") topCorner.CornerRadius = UDim.new(0,10) topCorner.Parent = dragBar
 
 local dragLabel = Instance.new("TextLabel")
-dragLabel.Size = UDim2.new(1, -40, 1, 0)
+dragLabel.Size = UDim2.new(1, -44, 1, 0)
 dragLabel.Position = UDim2.new(0, 12, 0, 0)
 dragLabel.BackgroundTransparency = 1
-dragLabel.Text = "IRON SOUL BYPASS"
-dragLabel.TextColor3 = Color3.fromRGB(235, 235, 235)
-dragLabel.TextSize = 12
+dragLabel.Text = "⚡ IRON SOUL"
+dragLabel.TextColor3 = Color3.fromRGB(85, 110, 240)
+dragLabel.TextSize = 13
 dragLabel.Font = Enum.Font.GothamBold
 dragLabel.TextXAlignment = Enum.TextXAlignment.Left
+dragLabel.ZIndex = 7
 dragLabel.Parent = dragBar
 
--- Кнопка Свернуть
 local minimizeButton = Instance.new("TextButton")
-minimizeButton.Size = UDim2.new(0, 32, 0, 32)
-minimizeButton.Position = UDim2.new(1, -32, 0, 0)
+minimizeButton.Size = UDim2.new(0, 34, 0, 34)
+minimizeButton.Position = UDim2.new(1, -34, 0, 0)
 minimizeButton.Text = "—"
 minimizeButton.TextColor3 = Color3.fromRGB(180, 180, 180)
 minimizeButton.BackgroundTransparency = 1
-minimizeButton.TextSize = 12
+minimizeButton.TextSize = 14
 minimizeButton.Font = Enum.Font.GothamBold
+minimizeButton.ZIndex = 7
 minimizeButton.Parent = dragBar
 
--- Контейнер содержимого
+-- Контейнер кнопок
 local content = Instance.new("Frame")
-content.Size = UDim2.new(1, 0, 1, -32)
-content.Position = UDim2.new(0, 0, 0, 32)
+content.Size = UDim2.new(1, 0, 1, -34)
+content.Position = UDim2.new(0, 0, 0, 34)
 content.BackgroundTransparency = 1
+content.ZIndex = 6
 content.Parent = frame
 
--- Кнопка Fly
-local flyButton = Instance.new("TextButton")
-flyButton.Size = UDim2.new(1, -24, 0, 34)
-flyButton.Position = UDim2.new(0, 12, 0, 12)
-flyButton.Text = "Fly: OFF"
-flyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
-flyButton.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-flyButton.BorderSizePixel = 0
-flyButton.TextSize = 12
-flyButton.Font = Enum.Font.GothamSemibold
-flyButton.Parent = content
-local flyCorner = Instance.new("UICorner") flyCorner.CornerRadius = UDim.new(0, 6) flyCorner.Parent = flyButton
-local flyStroke = Instance.new("UIStroke") flyStroke.Color = Color3.fromRGB(45, 45, 45) flyStroke.Thickness = 1 flyStroke.Parent = flyButton
+-- ===================== HELPERS =====================
+local function makeButton(parent, text, posY)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -24, 0, 34)
+    btn.Position = UDim2.new(0, 12, 0, posY)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(200, 200, 200)
+    btn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
+    btn.BorderSizePixel = 0
+    btn.TextSize = 12
+    btn.Font = Enum.Font.GothamSemibold
+    btn.ZIndex = 7
+    btn.Parent = parent
+    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0,6) c.Parent = btn
+    local s = Instance.new("UIStroke") s.Color = Color3.fromRGB(45,45,45) s.Thickness = 1 s.Parent = btn
+    return btn, s
+end
 
--- Кнопка No-Clip
-local noClipButton = Instance.new("TextButton")
-noClipButton.Size = UDim2.new(1, -24, 0, 34)
-noClipButton.Position = UDim2.new(0, 12, 0, 54)
-noClipButton.Text = "No-Clip: OFF"
-noClipButton.TextColor3 = Color3.fromRGB(200, 200, 200)
-noClipButton.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
-noClipButton.BorderSizePixel = 0
-noClipButton.TextSize = 12
-noClipButton.Font = Enum.Font.GothamSemibold
-noClipButton.Parent = content
-local noClipCorner = Instance.new("UICorner") noClipCorner.CornerRadius = UDim.new(0, 6) noClipCorner.Parent = noClipButton
-local noClipStroke = Instance.new("UIStroke") noClipStroke.Color = Color3.fromRGB(45, 45, 45) noClipStroke.Thickness = 1 noClipStroke.Parent = noClipButton
+local function setButtonState(btn, stroke, on)
+    btn.TextColor3 = on and Color3.fromRGB(130, 240, 130) or Color3.fromRGB(200, 200, 200)
+    stroke.Color = on and Color3.fromRGB(50, 120, 50) or Color3.fromRGB(45, 45, 45)
+end
 
--- Переключатель режимов управления
+-- ===================== КНОПКИ =====================
+local flyButton,    flyStroke    = makeButton(content, "✈ Fly: OFF",          8)
+local noClipButton, noClipStroke = makeButton(content, "👻 No-Clip: OFF",      50)
+local infJumpBtn,   infJumpStroke= makeButton(content, "⬆ Inf Jump: OFF",     92)
+local espButton,    espStroke    = makeButton(content, "👁 ESP: OFF",          134)
+local antiAfkBtn,   antiAfkStroke= makeButton(content, "💤 Anti-AFK: OFF",    176)
+
+-- Режим управления
 local modeLabel = Instance.new("TextLabel")
-modeLabel.Size = UDim2.new(1, -24, 0, 16)
-modeLabel.Position = UDim2.new(0, 12, 0, 96)
-modeLabel.Text = "РЕЖИМ УПРАВЛЕНИЯ:"
+modeLabel.Size = UDim2.new(1, -24, 0, 14)
+modeLabel.Position = UDim2.new(0, 12, 0, 218)
+modeLabel.Text = "РЕЖИМ:"
 modeLabel.BackgroundTransparency = 1
-modeLabel.TextColor3 = Color3.fromRGB(140, 140, 140)
+modeLabel.TextColor3 = Color3.fromRGB(120, 120, 120)
 modeLabel.TextSize = 10
 modeLabel.Font = Enum.Font.GothamBold
 modeLabel.TextXAlignment = Enum.TextXAlignment.Left
+modeLabel.ZIndex = 7
 modeLabel.Parent = content
 
 local joyModeBtn = Instance.new("TextButton")
-joyModeBtn.Size = UDim2.new(0.5, -16, 0, 30)
-joyModeBtn.Position = UDim2.new(0, 12, 0, 116)
+joyModeBtn.Size = UDim2.new(0.5, -16, 0, 28)
+joyModeBtn.Position = UDim2.new(0, 12, 0, 234)
 joyModeBtn.Text = "Джойстик"
 joyModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
 joyModeBtn.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
 joyModeBtn.Font = Enum.Font.GothamSemibold
 joyModeBtn.TextSize = 11
+joyModeBtn.ZIndex = 7
 joyModeBtn.Parent = content
-local jCorner = Instance.new("UICorner") jCorner.CornerRadius = UDim.new(0, 4) jCorner.Parent = joyModeBtn
+local jCorner = Instance.new("UICorner") jCorner.CornerRadius = UDim.new(0,5) jCorner.Parent = joyModeBtn
 
 local btnModeBtn = Instance.new("TextButton")
-btnModeBtn.Size = UDim2.new(0.5, -16, 0, 30)
-btnModeBtn.Position = UDim2.new(0.5, 4, 0, 116)
+btnModeBtn.Size = UDim2.new(0.5, -16, 0, 28)
+btnModeBtn.Position = UDim2.new(0.5, 4, 0, 234)
 btnModeBtn.Text = "Кнопки"
 btnModeBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
 btnModeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28)
 btnModeBtn.Font = Enum.Font.GothamSemibold
 btnModeBtn.TextSize = 11
+btnModeBtn.ZIndex = 7
 btnModeBtn.Parent = content
-local bCorner = Instance.new("UICorner") bCorner.CornerRadius = UDim.new(0, 4) bCorner.Parent = btnModeBtn
+local bCorner = Instance.new("UICorner") bCorner.CornerRadius = UDim.new(0,5) bCorner.Parent = btnModeBtn
 
 -- Слайдер скорости
 local speedLabel = Instance.new("TextLabel")
-speedLabel.Size = UDim2.new(1, -24, 0, 16)
-speedLabel.Position = UDim2.new(0, 12, 0, 154)
+speedLabel.Size = UDim2.new(1, -24, 0, 14)
+speedLabel.Position = UDim2.new(0, 12, 0, 270)
 speedLabel.Text = "Скорость: 16"
 speedLabel.BackgroundTransparency = 1
-speedLabel.TextColor3 = Color3.fromRGB(160, 160, 160)
+speedLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
 speedLabel.TextSize = 11
 speedLabel.Font = Enum.Font.GothamSemibold
 speedLabel.TextXAlignment = Enum.TextXAlignment.Left
+speedLabel.ZIndex = 7
 speedLabel.Parent = content
 
 local sliderFrame = Instance.new("Frame")
-sliderFrame.Size = UDim2.new(1, -24, 0, 12)
-sliderFrame.Position = UDim2.new(0, 12, 0, 174)
+sliderFrame.Size = UDim2.new(1, -24, 0, 10)
+sliderFrame.Position = UDim2.new(0, 12, 0, 288)
 sliderFrame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 sliderFrame.BorderSizePixel = 0
+sliderFrame.ZIndex = 7
 sliderFrame.Parent = content
-local sliderCorner = Instance.new("UICorner") sliderCorner.CornerRadius = UDim.new(0, 6) sliderCorner.Parent = sliderFrame
+local sliderCorner = Instance.new("UICorner") sliderCorner.CornerRadius = UDim.new(0,5) sliderCorner.Parent = sliderFrame
 
 local sliderFill = Instance.new("Frame")
 sliderFill.Size = UDim2.new(0.06, 0, 1, 0)
 sliderFill.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
 sliderFill.BorderSizePixel = 0
+sliderFill.ZIndex = 8
 sliderFill.Parent = sliderFrame
-local fillCorner = Instance.new("UICorner") fillCorner.CornerRadius = UDim.new(0, 6) fillCorner.Parent = sliderFill
+local fillCorner = Instance.new("UICorner") fillCorner.CornerRadius = UDim.new(0,5) fillCorner.Parent = sliderFill
 
--- Кнопка изменения размера (Тянуть пальцем)
+-- Resize handle
 local resizeHandle = Instance.new("TextButton")
-resizeHandle.Size = UDim2.new(0, 16, 0, 16)
-resizeHandle.Position = UDim2.new(1, -16, 1, -16)
+resizeHandle.Size = UDim2.new(0, 18, 0, 18)
+resizeHandle.Position = UDim2.new(1, -18, 1, -18)
 resizeHandle.BackgroundColor3 = Color3.fromRGB(85, 110, 240)
 resizeHandle.Text = "◢"
 resizeHandle.TextColor3 = Color3.fromRGB(255, 255, 255)
 resizeHandle.TextSize = 10
-resizeHandle.BackgroundTransparency = 0.3
+resizeHandle.BackgroundTransparency = 0.4
+resizeHandle.ZIndex = 9
 resizeHandle.Parent = frame
-local resizeCorner = Instance.new("UICorner") resizeCorner.CornerRadius = UDim.new(0, 4) resizeCorner.Parent = resizeHandle
+local resizeCorner = Instance.new("UICorner") resizeCorner.CornerRadius = UDim.new(0,4) resizeCorner.Parent = resizeHandle
 
--- Наэкранный пульт кнопочного управления
+-- ===================== КНОПОЧНЫЙ ПУЛЬТ =====================
 local mobileControls = Instance.new("Frame")
-mobileControls.Size = UDim2.new(0, 130, 0, 130)
-mobileControls.Position = UDim2.new(0.75, 0, 0.5, -65)
+mobileControls.Size = UDim2.new(0, 140, 0, 140)
+mobileControls.Position = UDim2.new(0.75, 0, 0.5, -70)
 mobileControls.BackgroundTransparency = 1
 mobileControls.Visible = false
+mobileControls.ZIndex = 10
 mobileControls.Parent = gui
 
 local function createPadBtn(text, size, pos)
@@ -194,71 +214,102 @@ local function createPadBtn(text, size, pos)
     btn.Size = size
     btn.Position = pos
     btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    btn.BackgroundTransparency = 0.2
+    btn.BackgroundTransparency = 0.15
     btn.Text = text
     btn.TextColor3 = Color3.fromRGB(255, 255, 255)
     btn.TextSize = 20
     btn.Font = Enum.Font.GothamBold
+    btn.ZIndex = 11
     btn.Parent = mobileControls
-    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 8) c.Parent = btn
+    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0,8) c.Parent = btn
+    local s = Instance.new("UIStroke") s.Color = Color3.fromRGB(85,110,240) s.Thickness = 1 s.Parent = btn
     return btn
 end
 
-local btnUp = createPadBtn("▲", UDim2.new(0, 40, 0, 40), UDim2.new(0, 45, 0, 0))
-local btnDown = createPadBtn("▼", UDim2.new(0, 40, 0, 40), UDim2.new(0, 45, 0, 90))
-local btnLeft = createPadBtn("◀", UDim2.new(0, 40, 0, 40), UDim2.new(0, 0, 0, 45))
-local btnRight = createPadBtn("▶", UDim2.new(0, 40, 0, 40), UDim2.new(0, 90, 0, 45))
-local btnAscend = createPadBtn("+Y", UDim2.new(0, 35, 0, 35), UDim2.new(0, 140, 0, 10))
-local btnDescend = createPadBtn("-Y", UDim2.new(0, 35, 0, 35), UDim2.new(0, 140, 0, 75))
+local btnUp      = createPadBtn("▲", UDim2.new(0,42,0,42), UDim2.new(0,49,0,0))
+local btnDown    = createPadBtn("▼", UDim2.new(0,42,0,42), UDim2.new(0,49,0,98))
+local btnLeft    = createPadBtn("◀", UDim2.new(0,42,0,42), UDim2.new(0,0,0,49))
+local btnRight   = createPadBtn("▶", UDim2.new(0,42,0,42), UDim2.new(0,98,0,49))
+local btnAscend  = createPadBtn("↑", UDim2.new(0,36,0,36), UDim2.new(0,150,0,8))
+local btnDescend = createPadBtn("↓", UDim2.new(0,36,0,36), UDim2.new(0,150,0,96))
 
--- Логика нажатий кнопок пульта
-local moveVectors = {F = 0, B = 0, L = 0, R = 0, U = 0, D = 0}
-local function bindBtn(button, key, val)
-    button.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then moveVectors[key] = val end end)
-    button.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then moveVectors[key] = 0 end end)
+-- ===================== СОСТОЯНИЯ =====================
+local isFlying    = false
+local isNoClip    = false
+local isInfJump   = false
+local isESP       = false
+local isAntiAFK   = false
+local flySpeed    = 16
+local currentMode = "Joystick"
+local bodyVelocity, bodyGyro
+local moveVectors = {F=0, B=0, L=0, R=0, U=0, D=0}
+
+-- ===================== КНОПОЧНЫЕ ПРИВЯЗКИ =====================
+local function bindPadBtn(button, key, val)
+    button.InputBegan:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+            moveVectors[key] = val
+        end
+    end)
+    button.InputEnded:Connect(function(i)
+        if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then
+            moveVectors[key] = 0
+        end
+    end)
 end
--- Инверсия исправлена здесь (F установлено в 1, B в -1)
-bindBtn(btnUp, "F", 1) bindBtn(btnDown, "B", -1) bindBtn(btnLeft, "L", -1) bindBtn(btnRight, "R", 1) bindBtn(btnAscend, "U", 1) bindBtn(btnDescend, "D", -1)
 
--- Логика перетаскивания (Drag) интерфейса, иконки и САМОГО ПУЛЬТА КНОПОК
-local function makeDraggable(targetFrame, handle)
+-- FIX: ▲ = вперёд (F=1), ▼ = назад (B=-1) — теперь НЕ инвертированы
+bindPadBtn(btnUp,      "F",  1)
+bindPadBtn(btnDown,    "B", -1)
+bindPadBtn(btnLeft,    "L", -1)
+bindPadBtn(btnRight,   "R",  1)
+bindPadBtn(btnAscend,  "U",  1)
+bindPadBtn(btnDescend, "D", -1)
+
+-- ===================== DRAG =====================
+local function makeDraggable(target, handle)
     local dragging, dragStart, startPos
     handle.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true dragStart = input.Position startPos = targetFrame.Position
-            input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+            dragging = true
+            dragStart = input.Position
+            startPos = target.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then dragging = false end
+            end)
         end
     end)
     UserInputService.InputChanged:Connect(function(input)
         if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
             local delta = input.Position - dragStart
-            targetFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            target.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
         end
     end)
 end
 makeDraggable(frame, dragBar)
 makeDraggable(closeIcon, closeIcon)
-makeDraggable(mobileControls, mobileControls) -- Теперь пульт со стрелочками можно свободно таскать пальцем за любую его пустую область!
+makeDraggable(mobileControls, mobileControls)
 
--- Логика изменения размера пальцем (Resize)
-local resizing = false
-local resizeStartSize, resizeStartPos
+-- ===================== RESIZE =====================
+local resizing, resizeStartSize, resizeStartPos
 resizeHandle.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-        resizing = true resizeStartSize = frame.Size resizeStartPos = input.Position
-        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then resizing = false end end)
+        resizing = true
+        resizeStartSize = frame.Size
+        resizeStartPos = input.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then resizing = false end
+        end)
     end
 end)
 UserInputService.InputChanged:Connect(function(input)
     if resizing and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
         local delta = input.Position - resizeStartPos
-        local newWidth = math.clamp(resizeStartSize.X.Offset + delta.X, 180, 500)
-        local newHeight = math.clamp(resizeStartSize.Y.Offset + delta.Y, 220, 600)
-        frame.Size = UDim2.new(0, newWidth, 0, newHeight)
+        frame.Size = UDim2.new(0, math.clamp(resizeStartSize.X.Offset + delta.X, 200, 500), 0, math.clamp(resizeStartSize.Y.Offset + delta.Y, 280, 600))
     end
 end)
 
--- Логика Сворачивания / Разворачивания
+-- ===================== MINIMIZE =====================
 minimizeButton.MouseButton1Click:Connect(function()
     frame.Visible = false
     closeIcon.Visible = true
@@ -270,79 +321,167 @@ closeIcon.MouseButton1Click:Connect(function()
     frame.Position = UDim2.new(0, closeIcon.AbsolutePosition.X, 0, closeIcon.AbsolutePosition.Y)
 end)
 
--- Переключатель режимов
-local currentMode = "Joystick"
+-- ===================== РЕЖИМ УПРАВЛЕНИЯ =====================
 joyModeBtn.MouseButton1Click:Connect(function()
     currentMode = "Joystick"
-    joyModeBtn.BackgroundColor3 = Color3.fromRGB(85, 110, 240) joyModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    btnModeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28) btnModeBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+    joyModeBtn.BackgroundColor3 = Color3.fromRGB(85,110,240) joyModeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    btnModeBtn.BackgroundColor3 = Color3.fromRGB(28,28,28)   btnModeBtn.TextColor3 = Color3.fromRGB(160,160,160)
+    -- скрываем пульт при переключении в джойстик (только если летим)
     if isFlying then mobileControls.Visible = false end
 end)
 btnModeBtn.MouseButton1Click:Connect(function()
     currentMode = "Buttons"
-    btnModeBtn.BackgroundColor3 = Color3.fromRGB(85, 110, 240) btnModeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    joyModeBtn.BackgroundColor3 = Color3.fromRGB(28, 28, 28) joyModeBtn.TextColor3 = Color3.fromRGB(160, 160, 160)
+    btnModeBtn.BackgroundColor3 = Color3.fromRGB(85,110,240) btnModeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+    joyModeBtn.BackgroundColor3 = Color3.fromRGB(28,28,28)   joyModeBtn.TextColor3 = Color3.fromRGB(160,160,160)
+    -- FIX: показываем пульт только если уже летим
     if isFlying then mobileControls.Visible = true end
 end)
 
--- Системы полета и скорости
-local isFlying = false
-local isNoClip = false
-local flySpeed = 16
-local fakeYAnchor = nil
-local bodyVelocity = nil
-local bodyGyro = nil
-
+-- ===================== FLY =====================
 local function startFlying()
-    if not isFlying and rootPart then
-        isFlying = true
-        flyButton.Text = "Fly: ON"
-        flyButton.TextColor3 = Color3.fromRGB(130, 240, 130)
-        flyStroke.Color = Color3.fromRGB(50, 120, 50)
-        humanoid.PlatformStand = true
-        humanoid:ChangeState(Enum.HumanoidStateType.Physics)
-        fakeYAnchor = rootPart.Position.Y
-        
-        bodyVelocity = Instance.new("BodyVelocity")
-        bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
-        bodyVelocity.Velocity = Vector3.new(0,0,0)
-        bodyVelocity.Parent = rootPart
-        
-        bodyGyro = Instance.new("BodyGyro")
-        bodyGyro.MaxTorque = Vector3.new(99999, 99999, 99999)
-        bodyGyro.CFrame = camera.CFrame
-        bodyGyro.Parent = rootPart
-        
-        if currentMode == "Buttons" then mobileControls.Visible = true end
+    isFlying = true
+    flyButton.Text = "✈ Fly: ON"
+    setButtonState(flyButton, flyStroke, true)
+    humanoid.PlatformStand = true
+    humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+
+    bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+    bodyVelocity.Velocity = Vector3.new(0,0,0)
+    bodyVelocity.Parent = rootPart
+
+    bodyGyro = Instance.new("BodyGyro")
+    bodyGyro.MaxTorque = Vector3.new(9999999, 9999999, 9999999)
+    bodyGyro.D = 100
+    bodyGyro.CFrame = camera.CFrame
+    bodyGyro.Parent = rootPart
+
+    -- FIX: показываем пульт только если режим Buttons
+    if currentMode == "Buttons" then
+        mobileControls.Visible = true
     end
 end
 
 local function stopFlying()
-    if isFlying then
-        isFlying = false
-        flyButton.Text = "Fly: OFF"
-        flyButton.TextColor3 = Color3.fromRGB(200, 200, 200)
-        flyStroke.Color = Color3.fromRGB(45, 45, 45)
-        fakeYAnchor = nil
-        mobileControls.Visible = false
-        if humanoid then
-            humanoid.PlatformStand = false
-            humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
-        end
-        if bodyVelocity then bodyVelocity:Destroy() bodyVelocity = nil end
-        if bodyGyro then bodyGyro:Destroy() bodyGyro = nil end
+    isFlying = false
+    flyButton.Text = "✈ Fly: OFF"
+    setButtonState(flyButton, flyStroke, false)
+    mobileControls.Visible = false
+    if humanoid then
+        humanoid.PlatformStand = false
+        humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
     end
+    if bodyVelocity then bodyVelocity:Destroy() bodyVelocity = nil end
+    if bodyGyro then bodyGyro:Destroy() bodyGyro = nil end
 end
 
-flyButton.MouseButton1Click:Connect(function() if isFlying then stopFlying() else startFlying() end end)
-noClipButton.MouseButton1Click:Connect(function()
-    isNoClip = not isNoClip
-    noClipButton.Text = "No-Clip: " .. (isNoClip and "ON" or "OFF")
-    noClipButton.TextColor3 = isNoClip and Color3.fromRGB(130, 240, 130) or Color3.fromRGB(200, 200, 200)
-    noClipStroke.Color = isNoClip and Color3.fromRGB(50, 120, 50) or Color3.fromRGB(45, 45, 45)
+flyButton.MouseButton1Click:Connect(function()
+    if isFlying then stopFlying() else startFlying() end
 end)
 
--- Основные циклы обработки физики
+-- ===================== NO-CLIP =====================
+noClipButton.MouseButton1Click:Connect(function()
+    isNoClip = not isNoClip
+    noClipButton.Text = "👻 No-Clip: " .. (isNoClip and "ON" or "OFF")
+    setButtonState(noClipButton, noClipStroke, isNoClip)
+end)
+
+-- ===================== INFINITE JUMP =====================
+infJumpBtn.MouseButton1Click:Connect(function()
+    isInfJump = not isInfJump
+    infJumpBtn.Text = "⬆ Inf Jump: " .. (isInfJump and "ON" or "OFF")
+    setButtonState(infJumpBtn, infJumpStroke, isInfJump)
+end)
+
+UserInputService.JumpRequest:Connect(function()
+    if isInfJump and humanoid then
+        humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- ===================== ESP =====================
+local espFolder = Instance.new("Folder")
+espFolder.Name = "ESPFolder"
+espFolder.Parent = gui
+
+local function clearESP()
+    for _, v in pairs(espFolder:GetChildren()) do v:Destroy() end
+end
+
+local function makeESP(target)
+    local billboard = Instance.new("BillboardGui")
+    billboard.Size = UDim2.new(0, 80, 0, 30)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Name = "ESP_" .. target.Name
+    billboard.Parent = espFolder
+
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1,0,1,0)
+    label.BackgroundTransparency = 1
+    label.Text = target.Name
+    label.TextColor3 = Color3.fromRGB(255, 80, 80)
+    label.TextSize = 13
+    label.Font = Enum.Font.GothamBold
+    label.TextStrokeTransparency = 0
+    label.TextStrokeColor3 = Color3.fromRGB(0,0,0)
+    label.Parent = billboard
+
+    local hr = target:FindFirstChild("HumanoidRootPart")
+    if hr then billboard.Adornee = hr end
+end
+
+espButton.MouseButton1Click:Connect(function()
+    isESP = not isESP
+    espButton.Text = "👁 ESP: " .. (isESP and "ON" or "OFF")
+    setButtonState(espButton, espStroke, isESP)
+    clearESP()
+    if isESP then
+        for _, plr in pairs(Players:GetPlayers()) do
+            if plr ~= player and plr.Character then
+                makeESP(plr.Character)
+            end
+        end
+    end
+end)
+
+Players.PlayerAdded:Connect(function(plr)
+    if isESP then
+        plr.CharacterAdded:Connect(function(char)
+            task.wait(1)
+            makeESP(char)
+        end)
+    end
+end)
+
+-- ===================== ANTI-AFK =====================
+local antiAfkConn
+antiAfkBtn.MouseButton1Click:Connect(function()
+    isAntiAFK = not isAntiAFK
+    antiAfkBtn.Text = "💤 Anti-AFK: " .. (isAntiAFK and "ON" or "OFF")
+    setButtonState(antiAfkBtn, antiAfkStroke, isAntiAFK)
+    if isAntiAFK then
+        antiAfkConn = RunService.Heartbeat:Connect(function()
+            -- имитируем активность каждые 4 минуты
+        end)
+        -- движем виртуальный стик раз в 4 мин чтоб не кикнуло
+        task.spawn(function()
+            while isAntiAFK do
+                local vjs = player:FindFirstChild("PlayerScripts") and
+                    require(player.PlayerScripts:FindFirstChild("PlayerModule"))
+                pcall(function()
+                    game:GetService("VirtualUser"):CaptureController()
+                    game:GetService("VirtualUser"):ClickButton2(Vector2.new())
+                end)
+                task.wait(240)
+            end
+        end)
+    else
+        if antiAfkConn then antiAfkConn:Disconnect() antiAfkConn = nil end
+    end
+end)
+
+-- ===================== ФИЗИКА (Stepped) =====================
 RunService.Stepped:Connect(function()
     if character then
         if isNoClip or isFlying then
@@ -350,46 +489,66 @@ RunService.Stepped:Connect(function()
                 if part:IsA("BasePart") then part.CanCollide = false end
             end
         end
-        if isFlying and rootPart then
-            rootPart.Velocity = Vector3.new(rootPart.Velocity.X, 0, rootPart.Velocity.Z)
-        end
     end
 end)
 
+-- ===================== ПОЛЁТ (RenderStepped) =====================
 RunService.RenderStepped:Connect(function()
-    if isFlying and bodyVelocity and bodyGyro and rootPart then
-        bodyGyro.CFrame = camera.CFrame
-        
-        if currentMode == "Joystick" then
-            -- Режим 1: Джойстик Roblox с исправленным прямым направлением по камере
-            if humanoid.MoveDirection.Magnitude > 0 then
-                local direction = camera.CFrame:VectorToWorldSpace(Vector3.new(humanoid.MoveDirection.X, 0, humanoid.MoveDirection.Z))
-                local camLook = camera.CFrame.LookVector
-                bodyVelocity.Velocity = Vector3.new(direction.X, camLook.Y, direction.Z).Unit * flySpeed
-            else
-                bodyVelocity.Velocity = Vector3.new(0, 0, 0)
-            end
-        elseif currentMode == "Buttons" then
-            -- Режим 2: Полет наэкранными кнопками
-            local localMove = Vector3.new(moveVectors.L + moveVectors.R, 0, moveVectors.F + moveVectors.B)
-            local worldMove = camera.CFrame:VectorToWorldSpace(localMove)
-            if worldMove.Magnitude > 0 then worldMove = Vector3.new(worldMove.X, 0, worldMove.Z).Unit end
-            bodyVelocity.Velocity = (worldMove * flySpeed) + Vector3.new(0, (moveVectors.U + moveVectors.D) * flySpeed, 0)
+    if not (isFlying and bodyVelocity and bodyGyro and rootPart) then return end
+
+    bodyGyro.CFrame = camera.CFrame
+
+    if currentMode == "Joystick" then
+        -- FIX: правильное направление по камере
+        -- humanoid.MoveDirection уже в мировых координатах (W,A,S,D / джойстик)
+        -- Нам нужно спроецировать его на плоскость с учётом направления камеры
+        local md = humanoid.MoveDirection
+        if md.Magnitude > 0.01 then
+            -- Берём горизонтальный вектор взгляда камеры
+            local camCF   = camera.CFrame
+            local forward = Vector3.new(camCF.LookVector.X, 0, camCF.LookVector.Z).Unit
+            local right   = Vector3.new(camCF.RightVector.X, 0, camCF.RightVector.Z).Unit
+
+            -- md уже в мире, но бывает инверсия у Roblox на мобиле —
+            -- правильно: localMove = (md dot world_forward)*forward + (md dot world_right)*right
+            -- Это нейтрализует любую инверсию джойстика независимо от ОС
+            local fwdAmt = md:Dot(forward)
+            local rgtAmt = md:Dot(right)
+            local dir = (forward * fwdAmt + right * rgtAmt)
+            if dir.Magnitude > 0.01 then dir = dir.Unit end
+
+            -- вертикальная составляющая по pitchу камеры
+            local vertComp = camCF.LookVector.Y * flySpeed
+            bodyVelocity.Velocity = Vector3.new(dir.X * flySpeed, vertComp, dir.Z * flySpeed)
+        else
+            bodyVelocity.Velocity = Vector3.new(0, 0, 0)
         end
+
+    elseif currentMode == "Buttons" then
+        -- Локальные координаты пульта → мировые
+        local camCF   = camera.CFrame
+        local forward = Vector3.new(camCF.LookVector.X, 0, camCF.LookVector.Z)
+        local right   = Vector3.new(camCF.RightVector.X, 0, camCF.RightVector.Z)
+
+        if forward.Magnitude > 0 then forward = forward.Unit end
+        if right.Magnitude > 0 then right = right.Unit end
+
+        local move = forward * (moveVectors.F + moveVectors.B) + right * (moveVectors.R + moveVectors.L)
+        local yMove = (moveVectors.U + moveVectors.D) * flySpeed
+
+        if move.Magnitude > 0 then move = move.Unit end
+        bodyVelocity.Velocity = Vector3.new(move.X * flySpeed, yMove, move.Z * flySpeed)
     end
 end)
 
--- Ползунок скорости
+-- ===================== СЛАЙДЕР =====================
 local sliderDragging = false
 local function updateSlider(input)
-    local sliderPos = sliderFrame.AbsolutePosition
-    local sliderWidth = sliderFrame.AbsoluteSize.X
-    local relativePos = math.clamp((input.Position.X - sliderPos.X) / sliderWidth, 0, 1)
-    flySpeed = math.floor(10 + relativePos * 90)
+    local rel = math.clamp((input.Position.X - sliderFrame.AbsolutePosition.X) / sliderFrame.AbsoluteSize.X, 0, 1)
+    flySpeed = math.floor(10 + rel * 190)   -- диапазон 10–200
     speedLabel.Text = "Скорость: " .. flySpeed
-    sliderFill.Size = UDim2.new(relativePos, 0, 1, 0)
+    sliderFill.Size = UDim2.new(rel, 0, 1, 0)
 end
-
 sliderFrame.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         sliderDragging = true updateSlider(input)
@@ -401,10 +560,18 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then sliderDragging = false end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        sliderDragging = false
+    end
 end)
 
-player.CharacterAdded:Connect(function(newCharacter)
-    character = newCharacter humanoid = character:WaitForChild("Humanoid") rootPart = character:WaitForChild("HumanoidRootPart")
+-- ===================== RESPAWN =====================
+player.CharacterAdded:Connect(function(newChar)
+    character = newChar
+    humanoid = character:WaitForChild("Humanoid")
+    rootPart = character:WaitForChild("HumanoidRootPart")
     stopFlying()
+    isNoClip = false
+    noClipButton.Text = "👻 No-Clip: OFF"
+    setButtonState(noClipButton, noClipStroke, false)
 end)
