@@ -10,14 +10,14 @@ local humanoid = character:WaitForChild("Humanoid")
 local rootPart = character:WaitForChild("HumanoidRootPart")
 local camera = workspace.CurrentCamera
 
--- ScreenGui Setup
+-- Создание ScreenGui
 local gui = Instance.new("ScreenGui")
 gui.Name = "IronSoulMobileUI"
 gui.ResetOnSpawn = false
 local success, coreGui = pcall(function() return game:GetService("CoreGui") end)
 gui.Parent = success and coreGui or player:WaitForChild("PlayerGui")
 
--- Restore Button Icon
+-- Кнопка разворачивания (Иконка)
 local closeIcon = Instance.new("TextButton")
 closeIcon.Size = UDim2.new(0, 45, 0, 45)
 closeIcon.Position = UDim2.new(0.1, 0, 0.1, 0)
@@ -31,7 +31,7 @@ closeIcon.Parent = gui
 local iconCorner = Instance.new("UICorner") iconCorner.CornerRadius = UDim.new(1, 0) iconCorner.Parent = closeIcon
 local iconStroke = Instance.new("UIStroke") iconStroke.Color = Color3.fromRGB(45, 45, 45) iconStroke.Thickness = 2 iconStroke.Parent = closeIcon
 
--- Main Window Frame
+-- Главное Окно (Frame)
 local frame = Instance.new("Frame")
 frame.Size = UDim2.new(0, 240, 0, 260)
 frame.Position = UDim2.new(0.05, 0, 0.2, 0)
@@ -43,7 +43,7 @@ frame.Parent = gui
 local uicorner = Instance.new("UICorner") uicorner.CornerRadius = UDim.new(0, 8) uicorner.Parent = frame
 local uistroke = Instance.new("UIStroke") uistroke.Color = Color3.fromRGB(45, 45, 45) uistroke.Thickness = 1 uistroke.Parent = frame
 
--- Drag Top Bar
+-- Верхняя панель (Drag Bar)
 local dragBar = Instance.new("Frame")
 dragBar.Size = UDim2.new(1, 0, 0, 32)
 dragBar.BackgroundColor3 = Color3.fromRGB(24, 24, 24)
@@ -62,7 +62,7 @@ dragLabel.Font = Enum.Font.GothamBold
 dragLabel.TextXAlignment = Enum.TextXAlignment.Left
 dragLabel.Parent = dragBar
 
--- Minimize Button
+-- Кнопка Свернуть
 local minimizeButton = Instance.new("TextButton")
 minimizeButton.Size = UDim2.new(0, 32, 0, 32)
 minimizeButton.Position = UDim2.new(1, -32, 0, 0)
@@ -73,14 +73,14 @@ minimizeButton.TextSize = 12
 minimizeButton.Font = Enum.Font.GothamBold
 minimizeButton.Parent = dragBar
 
--- Content Container
+-- Контейнер содержимого
 local content = Instance.new("Frame")
 content.Size = UDim2.new(1, 0, 1, -32)
 content.Position = UDim2.new(0, 0, 0, 32)
 content.BackgroundTransparency = 1
 content.Parent = frame
 
--- Fly Toggle
+-- Кнопка Fly
 local flyButton = Instance.new("TextButton")
 flyButton.Size = UDim2.new(1, -24, 0, 34)
 flyButton.Position = UDim2.new(0, 12, 0, 12)
@@ -94,7 +94,7 @@ flyButton.Parent = content
 local flyCorner = Instance.new("UICorner") flyCorner.CornerRadius = UDim.new(0, 6) flyCorner.Parent = flyButton
 local flyStroke = Instance.new("UIStroke") flyStroke.Color = Color3.fromRGB(45, 45, 45) flyStroke.Thickness = 1 flyStroke.Parent = flyButton
 
--- No-Clip Toggle
+-- Кнопка No-Clip
 local noClipButton = Instance.new("TextButton")
 noClipButton.Size = UDim2.new(1, -24, 0, 34)
 noClipButton.Position = UDim2.new(0, 12, 0, 54)
@@ -108,7 +108,7 @@ noClipButton.Parent = content
 local noClipCorner = Instance.new("UICorner") noClipCorner.CornerRadius = UDim.new(0, 6) noClipCorner.Parent = noClipButton
 local noClipStroke = Instance.new("UIStroke") noClipStroke.Color = Color3.fromRGB(45, 45, 45) noClipStroke.Thickness = 1 noClipStroke.Parent = noClipButton
 
--- Mode Selection Labels and Buttons
+-- Переключатель режимов управления
 local modeLabel = Instance.new("TextLabel")
 modeLabel.Size = UDim2.new(1, -24, 0, 16)
 modeLabel.Position = UDim2.new(0, 12, 0, 96)
@@ -142,7 +142,7 @@ btnModeBtn.TextSize = 11
 btnModeBtn.Parent = content
 local bCorner = Instance.new("UICorner") bCorner.CornerRadius = UDim.new(0, 4) bCorner.Parent = btnModeBtn
 
--- Speed Slider (Thick UI for Touch Devices)
+-- Слайдер скорости
 local speedLabel = Instance.new("TextLabel")
 speedLabel.Size = UDim2.new(1, -24, 0, 16)
 speedLabel.Position = UDim2.new(0, 12, 0, 154)
@@ -169,7 +169,7 @@ sliderFill.BorderSizePixel = 0
 sliderFill.Parent = sliderFrame
 local fillCorner = Instance.new("UICorner") fillCorner.CornerRadius = UDim.new(0, 6) fillCorner.Parent = sliderFill
 
--- Manual Touch Resize Handle
+-- Кнопка изменения размера (Тянуть пальцем)
 local resizeHandle = Instance.new("TextButton")
 resizeHandle.Size = UDim2.new(0, 16, 0, 16)
 resizeHandle.Position = UDim2.new(1, -16, 1, -16)
@@ -181,7 +181,7 @@ resizeHandle.BackgroundTransparency = 0.3
 resizeHandle.Parent = frame
 local resizeCorner = Instance.new("UICorner") resizeCorner.CornerRadius = UDim.new(0, 4) resizeCorner.Parent = resizeHandle
 
--- Mobile Control Pad
+-- Наэкранный пульт кнопочного управления
 local mobileControls = Instance.new("Frame")
 mobileControls.Size = UDim2.new(0, 130, 0, 130)
 mobileControls.Position = UDim2.new(0.75, 0, 0.5, -65)
@@ -211,16 +211,16 @@ local btnRight = createPadBtn("▶", UDim2.new(0, 40, 0, 40), UDim2.new(0, 90, 0
 local btnAscend = createPadBtn("+Y", UDim2.new(0, 35, 0, 35), UDim2.new(0, 140, 0, 10))
 local btnDescend = createPadBtn("-Y", UDim2.new(0, 35, 0, 35), UDim2.new(0, 140, 0, 75))
 
--- Mobile Pad Movement Mapping
+-- Логика нажатий кнопок пульта
 local moveVectors = {F = 0, B = 0, L = 0, R = 0, U = 0, D = 0}
 local function bindBtn(button, key, val)
     button.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then moveVectors[key] = val end end)
     button.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then moveVectors[key] = 0 end end)
 end
--- Inversion Corrected (F is 1, B is -1 for natural forward/backward world coordinates)
+-- Инверсия исправлена здесь (F установлено в 1, B в -1)
 bindBtn(btnUp, "F", 1) bindBtn(btnDown, "B", -1) bindBtn(btnLeft, "L", -1) bindBtn(btnRight, "R", 1) bindBtn(btnAscend, "U", 1) bindBtn(btnDescend, "D", -1)
 
--- Dragging Functionality for Frame and Icon
+-- Логика перетаскивания (Drag) интерфейса, иконки и САМОГО ПУЛЬТА КНОПОК
 local function makeDraggable(targetFrame, handle)
     local dragging, dragStart, startPos
     handle.InputBegan:Connect(function(input)
@@ -238,8 +238,9 @@ local function makeDraggable(targetFrame, handle)
 end
 makeDraggable(frame, dragBar)
 makeDraggable(closeIcon, closeIcon)
+makeDraggable(mobileControls, mobileControls) -- Теперь пульт со стрелочками можно свободно таскать пальцем за любую его пустую область!
 
--- Resizing Functionality
+-- Логика изменения размера пальцем (Resize)
 local resizing = false
 local resizeStartSize, resizeStartPos
 resizeHandle.InputBegan:Connect(function(input)
@@ -257,7 +258,7 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- Minimize and Maximize Handlers
+-- Логика Сворачивания / Разворачивания
 minimizeButton.MouseButton1Click:Connect(function()
     frame.Visible = false
     closeIcon.Visible = true
@@ -269,7 +270,7 @@ closeIcon.MouseButton1Click:Connect(function()
     frame.Position = UDim2.new(0, closeIcon.AbsolutePosition.X, 0, closeIcon.AbsolutePosition.Y)
 end)
 
--- Mode Controls Switcher
+-- Переключатель режимов
 local currentMode = "Joystick"
 joyModeBtn.MouseButton1Click:Connect(function()
     currentMode = "Joystick"
@@ -284,7 +285,7 @@ btnModeBtn.MouseButton1Click:Connect(function()
     if isFlying then mobileControls.Visible = true end
 end)
 
--- Fly System Variables
+-- Системы полета и скорости
 local isFlying = false
 local isNoClip = false
 local flySpeed = 16
@@ -341,7 +342,7 @@ noClipButton.MouseButton1Click:Connect(function()
     noClipStroke.Color = isNoClip and Color3.fromRGB(50, 120, 50) or Color3.fromRGB(45, 45, 45)
 end)
 
--- Main Physics Step Connectors
+-- Основные циклы обработки физики
 RunService.Stepped:Connect(function()
     if character then
         if isNoClip or isFlying then
@@ -360,7 +361,7 @@ RunService.RenderStepped:Connect(function()
         bodyGyro.CFrame = camera.CFrame
         
         if currentMode == "Joystick" then
-            -- Joystick Mode with camera direction mapping
+            -- Режим 1: Джойстик Roblox с исправленным прямым направлением по камере
             if humanoid.MoveDirection.Magnitude > 0 then
                 local direction = camera.CFrame:VectorToWorldSpace(Vector3.new(humanoid.MoveDirection.X, 0, humanoid.MoveDirection.Z))
                 local camLook = camera.CFrame.LookVector
@@ -369,7 +370,7 @@ RunService.RenderStepped:Connect(function()
                 bodyVelocity.Velocity = Vector3.new(0, 0, 0)
             end
         elseif currentMode == "Buttons" then
-            -- On-Screen D-Pad Mode
+            -- Режим 2: Полет наэкранными кнопками
             local localMove = Vector3.new(moveVectors.L + moveVectors.R, 0, moveVectors.F + moveVectors.B)
             local worldMove = camera.CFrame:VectorToWorldSpace(localMove)
             if worldMove.Magnitude > 0 then worldMove = Vector3.new(worldMove.X, 0, worldMove.Z).Unit end
@@ -378,7 +379,7 @@ RunService.RenderStepped:Connect(function()
     end
 end)
 
--- Touch Speed Slider Mechanics
+-- Ползунок скорости
 local sliderDragging = false
 local function updateSlider(input)
     local sliderPos = sliderFrame.AbsolutePosition
